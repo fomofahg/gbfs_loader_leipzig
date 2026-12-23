@@ -1,0 +1,32 @@
+name: GBFS laden
+
+on:
+  schedule:
+    - cron: "2-57/5 * * * *"   # alle 5 Min., nicht zur vollen Stunde
+  workflow_dispatch:           # manueller Start zum Testen
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gbfs
+
+jobs:
+  laden:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: any::gbfs
+      - run: Rscript laden.R
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add data
+          git commit -m "Neue GBFS-Daten"
+          git pull --rebase
+          git push
